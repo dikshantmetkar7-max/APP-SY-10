@@ -1,0 +1,55 @@
+import pandas as pd
+import numpy as np
+
+
+np.random.seed(42)
+numbers = np.random.randint(1, 100, 10)
+
+s = pd.Series(numbers)
+print(&quot;Original Series:&quot;)
+print(s)
+
+print(&quot;\nElement at index 3:&quot;, s[3])
+print(&quot;First five elements:&quot;)
+print(s[:5])
+
+print(&quot;\nNumbers greater than 50:&quot;)
+print(s[s &gt; 50])
+
+print(&quot;\nMean:&quot;, s.mean())
+print(&quot;Median:&quot;, s.median())
+print(&quot;Minimum:&quot;, s.min())
+print(&quot;Maximum:&quot;, s.max())
+
+```python
+import pandas as pd
+import numpy as np
+
+
+np.random.seed(10)
+values = np.random.randint(10, 150, 12)
+
+
+series_data = pd.Series(values)
+
+print("Generated Series:")
+print(series_data)
+
+
+print("\nValue at index 4:", series_data[4])
+
+print("\nFirst six values:")
+print(series_data[:6])
+
+
+print("\nValues greater than 75:")
+print(series_data[series_data > 75])
+
+
+print("\nAverage:", series_data.mean())
+print("Middle Value:", series_data.median())
+print("Lowest Value:", series_data.min())
+print("Highest Value:", series_data.max())
+``````python
+
+```
