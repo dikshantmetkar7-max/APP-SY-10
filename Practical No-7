@@ -1,0 +1,40 @@
+import re
+
+text = """
+Contact us at support@example.com or admin@test.org.
+You can also email student123@university.edu.
+fghjkldfghjklfghjkfghjkdfhjdk,mnjkl
+fghjkl;'cfghjkdfmfhdjl;
+fgklkfdfghjkl
+"""
+
+pattern = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
+
+emails = re.findall(pattern, text)
+
+print("Email addresses found:")
+
+for email in emails:
+    print(email)
+
+import re
+
+data = """
+For support, contact help@gmail.com.
+Our admin email is admin@company.in.
+You can also reach us at student456@college.edu.
+This is not a valid email: abc123
+"""
+
+email_pattern = r'\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b'
+
+
+found_emails = re.findall(email_pattern, data)
+
+print("List of Email Addresses:")
+
+if found_emails:
+    for address in found_emails:
+        print("Email:", address)
+else:
+    print("No email addresses found.")
