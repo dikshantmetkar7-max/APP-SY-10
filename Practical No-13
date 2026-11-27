@@ -1,0 +1,67 @@
+import threading
+import time
+
+def print_numbers():
+for i in range(1, 6):
+print(&quot;Number:&quot;, i)
+time.sleep(1)
+
+def print_letters():
+for letter in [&#39;A&#39;, &#39;B&#39;, &#39;C&#39;, &#39;D&#39;, &#39;E&#39;]:
+print(&quot;Letter:&quot;, letter)
+time.sleep(1)
+
+def display_messages():
+for i in range(1, 6):
+print(&quot;Message:&quot;, i)
+time.sleep(1)
+
+t1 = threading.Thread(target=print_numbers)
+t2 = threading.Thread(target=print_letters)
+t3 = threading.Thread(target=display_messages)
+
+t1.start()
+t2.start()
+t3.start()
+
+t1.join()
+t2.join()
+t3.join()
+
+print(&quot;All tasks completed.&quot;)
+
+```python
+
+import threading
+import time
+
+def show_numbers():
+    for num in range(1, 6):
+        print("Number:", num)
+        time.sleep(0.5)
+
+def show_alphabets():
+    for char in ['P', 'Q', 'R', 'S', 'T']:
+        print("Alphabet:", char)
+        time.sleep(0.5)
+
+def show_tasks():
+    for task in range(1, 6):
+        print("Task:", task)
+        time.sleep(0.5)
+
+thread1 = threading.Thread(target=show_numbers)
+thread2 = threading.Thread(target=show_alphabets)
+thread3 = threading.Thread(target=show_tasks)
+
+
+thread1.start()
+thread2.start()
+thread3.start()
+
+thread1.join()
+thread2.join()
+thread3.join()
+
+print("All threads have finished execution.")
+```
