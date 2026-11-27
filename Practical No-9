@@ -1,0 +1,41 @@
+students.csv
+id, name, department, marks
+101, Anita, CSE, 85
+102, Rahul, ECE, 78
+103, Priya, IT, 92
+104, Amit, CSE, 88
+
+import csv
+import json
+
+with open(&quot;students.csv&quot;, &quot;r&quot;) as csv_file:
+csv_reader = csv.DictReader(csv_file)
+data = list(csv_reader)
+with open(&quot;students.json&quot;, &quot;w&quot;) as json_file:
+json.dump(data, json_file, indent=4)
+
+print(&quot;CSV data successfully converted to JSON.&quot;)
+
+students.json
+id, name, department, marks
+101, Anita, CSE, 85
+102, Rahul, ECE, 78
+103, Priya, IT, 92
+104, Amit, CSE, 88
+
+```python
+import csv
+import json
+
+with open("students.csv", "r") as source:
+    reader = csv.DictReader(source)
+    student_records = []
+
+    for row in reader:
+        student_records.append(row)
+
+with open("students.json", "w") as destination:
+    json.dump(student_records, destination, indent=4)
+
+print("Student records exported to JSON file successfully.")
+```
