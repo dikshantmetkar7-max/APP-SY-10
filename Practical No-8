@@ -1,0 +1,40 @@
+input.txt
+Python is a high-level programming language.
+It is widely used for AI and data science.
+Python supports object-oriented programming.
+Python provides many useful libraries.
+
+with open(&quot;input.txt&quot;, &quot;r&quot;) as file:
+lines = file.readlines()
+line_count = len(lines)
+first_two_lines = lines[:2]
+print(&quot;Total number of lines:&quot;, line_count)
+print(&quot;\nFirst two lines:&quot;)
+for line in first_two_lines:
+print(line.strip())
+with open(&quot;output.txt&quot;, &quot;w&quot;) as file:
+file.writelines(first_two_lines)
+print(&quot;\nFirst two lines have been written to output.txt&quot;)
+
+```python
+
+with open("input.txt", "r") as f:
+    content = f.readlines()
+
+
+total_lines = len(content)
+
+
+selected_lines = content[:2]
+
+print("Number of lines in file:", total_lines)
+
+print("\nDisplaying first two lines:")
+for item in selected_lines:
+    print(item.strip())
+
+with open("output.txt", "w") as f:
+    f.writelines(selected_lines)
+
+print("\nSelected lines successfully saved in output.txt")
+```
