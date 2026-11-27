@@ -1,0 +1,76 @@
+import logging
+
+logger = logging.getLogger(&quot;AppLogger&quot;)
+logger.setLevel(logging.DEBUG)
+
+console_handler = logging.StreamHandler()
+file_handler = logging.FileHandler(&quot;app.log&quot;, mode=&quot;w&quot;)
+
+console_handler.setLevel(logging.INFO)
+file_handler.setLevel(logging.DEBUG)
+
+console_format = logging.Formatter(&quot;%(levelname)s - %(message)s&quot;)
+file_format = logging.Formatter(&quot;%(asctime)s - %(name)s - %(levelname)s - %(message)s&quot;)
+console_handler.setFormatter(console_format)
+file_handler.setFormatter(file_format)
+
+logger.addHandler(console_handler)
+logger.addHandler(file_handler)
+
+logger.debug(&quot;This is a DEBUG message&quot;)
+logger.info(&quot;This is an INFO message&quot;)
+logger.warning(&quot;This is a WARNING message&quot;)
+logger.error(&quot;This is an ERROR message&quot;)
+logger.critical(&quot;This is a CRITICAL message&quot;)
+
+try:
+    result = 10 / 0
+
+except ZeroDivisionError:
+    logger.exception(&quot;Division failed&quot;)
+
+```python
+
+
+
+import logging
+
+
+my_logger = logging.getLogger("StudentApp")
+my_logger.setLevel(logging.DEBUG)
+
+
+screen_handler = logging.StreamHandler()
+log_file_handler = logging.FileHandler("student.log", mode="w")
+
+screen_handler.setLevel(logging.WARNING)
+log_file_handler.setLevel(logging.DEBUG)
+
+
+screen_format = logging.Formatter(
+    "%(levelname)s: %(message)s"
+)
+
+file_format = logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+
+screen_handler.setFormatter(screen_format)
+log_file_handler.setFormatter(file_format)
+
+my_logger.addHandler(screen_handler)
+my_logger.addHandler(log_file_handler)
+
+
+my_logger.debug("Application debugging started")
+my_logger.info("Application is running")
+my_logger.warning("Low memory warning")
+my_logger.error("An error occurred")
+my_logger.critical("Critical system issue")
+
+try:
+    value = 20 / 0
+
+except ZeroDivisionError:
+    my_logger.exception("Unable to perform division")
+```
