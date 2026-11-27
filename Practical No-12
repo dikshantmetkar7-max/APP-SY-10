@@ -1,0 +1,410 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+np.random.seed(42)
+
+n = 200
+
+df = pd.DataFrame({
+&quot;CustomerID&quot;: range(1, n + 1),
+&quot;Age&quot;: np.random.randint(18, 70, n),
+&quot;Tenure&quot;: np.random.randint(1, 72, n),
+&quot;MonthlyCharges&quot;: np.random.uniform(20, 120, n).round(2),
+&quot;TotalCharges&quot;: np.random.uniform(100, 8000, n).round(2),
+&quot;Contract&quot;: np.random.choice(
+[&quot;Month-to-month&quot;, &quot;One year&quot;, &quot;Two year&quot;], n
+),
+&quot;InternetService&quot;: np.random.choice(
+[&quot;DSL&quot;, &quot;Fiber optic&quot;, &quot;No&quot;], n
+
+),
+&quot;Churn&quot;: np.random.choice(
+[&quot;Yes&quot;, &quot;No&quot;], n, p=[0.30, 0.70]
+)
+})
+
+df.loc[[5, 15, 25, 35], &quot;Age&quot;] = np.nan
+df.loc[[10, 20, 30], &quot;MonthlyCharges&quot;] = np.nan
+df.loc[[12, 22], &quot;Contract&quot;] = np.nan
+
+print(&quot;Original Dataset:&quot;)
+print(df.head())
+
+print(&quot;\nDataset Shape:&quot;)
+print(df.shape)
+
+print(&quot;\nDataset Information:&quot;)
+df.info()
+
+print(&quot;\nColumn Names:&quot;)
+print(df.columns.tolist())
+
+print(&quot;\nDuplicate Records:&quot;)
+print(df.duplicated().sum())
+
+df = df.drop_duplicates()
+
+print(&quot;\nMissing Values:&quot;)
+print(df.isnull().sum())
+
+print(&quot;\nMissing Value Percentage:&quot;)
+print((df.isnull().mean() * 100).round(2))
+
+numeric_cols = df.select_dtypes(
+include=np.number
+).columns
+
+for col in numeric_cols:
+df[col] = df[col].fillna(df[col].median())
+
+categorical_cols = df.select_dtypes(
+include=&quot;object&quot;
+).columns
+
+for col in categorical_cols:
+if df[col].isnull().any():
+df[col] = df[col].fillna(df[col].mode()[0])
+
+print(&quot;\nMissing Values After Cleaning:&quot;)
+print(df.isnull().sum())
+
+print(&quot;\nNumerical Summary:&quot;)
+print(df.describe().round(2))
+
+print(&quot;\nCategorical Summary:&quot;)
+print(df.describe(include=&quot;object&quot;))
+
+churn_rate = (
+df[&quot;Churn&quot;].eq(&quot;Yes&quot;).mean() * 100
+)
+
+print(&quot;\nOverall Churn Rate:&quot;)
+print(round(churn_rate, 2), &quot;%&quot;)
+
+print(&quot;\nChurn by Contract:&quot;)
+contract_churn = pd.crosstab(
+df[&quot;Contract&quot;],
+df[&quot;Churn&quot;],
+normalize=&quot;index&quot;
+) * 100
+
+print(contract_churn.round(2))
+
+print(&quot;\nChurn by Internet Service:&quot;)
+service_churn = pd.crosstab(
+df[&quot;InternetService&quot;],
+
+df[&quot;Churn&quot;],
+normalize=&quot;index&quot;
+) * 100
+
+print(service_churn.round(2))
+
+print(&quot;\nAverage Customer Details by Churn:&quot;)
+print(
+df.groupby(&quot;Churn&quot;)[
+[&quot;Age&quot;, &quot;Tenure&quot;, &quot;MonthlyCharges&quot;, &quot;TotalCharges&quot;]
+].mean().round(2)
+)
+
+sns.countplot(data=df, x=&quot;Churn&quot;)
+plt.title(&quot;Customer Churn Distribution&quot;)
+plt.xlabel(&quot;Churn&quot;)
+plt.ylabel(&quot;Number of Customers&quot;)
+plt.tight_layout()
+plt.show()
+
+sns.countplot(
+data=df,
+x=&quot;Contract&quot;,
+hue=&quot;Churn&quot;
+)
+plt.title(&quot;Customer Churn by Contract&quot;)
+
+plt.xlabel(&quot;Contract Type&quot;)
+plt.ylabel(&quot;Number of Customers&quot;)
+plt.xticks(rotation=15)
+plt.tight_layout()
+plt.show()
+
+sns.boxplot(
+data=df,
+x=&quot;Churn&quot;,
+y=&quot;Tenure&quot;
+)
+plt.title(&quot;Tenure Distribution by Churn&quot;)
+plt.xlabel(&quot;Churn&quot;)
+plt.ylabel(&quot;Tenure (Months)&quot;)
+plt.tight_layout()
+plt.show()
+
+sns.boxplot(
+data=df,
+x=&quot;Churn&quot;,
+y=&quot;MonthlyCharges&quot;
+)
+plt.title(&quot;Monthly Charges by Churn&quot;)
+plt.xlabel(&quot;Churn&quot;)
+plt.ylabel(&quot;Monthly Charges&quot;)
+plt.tight_layout()
+plt.show()
+
+corr = df[
+[&quot;Age&quot;, &quot;Tenure&quot;, &quot;MonthlyCharges&quot;, &quot;TotalCharges&quot;]
+].corr()
+
+sns.heatmap(
+corr,
+annot=True,
+cmap=&quot;coolwarm&quot;,
+fmt=&quot;.2f&quot;
+)
+plt.title(&quot;Correlation Heatmap&quot;)
+plt.tight_layout()
+plt.show()
+
+print(&quot;\nPattern Analysis:&quot;)
+
+print(&quot;\nChurn rate by contract:&quot;)
+print(
+df.assign(
+ChurnFlag=df[&quot;Churn&quot;].eq(&quot;Yes&quot;)
+).groupby(&quot;Contract&quot;)[&quot;ChurnFlag&quot;].mean()
+.mul(100).round(2)
+)
+
+print(&quot;\nAverage tenure by churn:&quot;)
+print(df.groupby(&quot;Churn&quot;)[&quot;Tenure&quot;].mean().round(2))
+
+print(&quot;\nAverage monthly charges by churn:&quot;)
+print(
+df.groupby(&quot;Churn&quot;)[&quot;MonthlyCharges&quot;]
+.mean().round(2)
+)
+
+df.to_csv(&quot;cleaned_customer_churn.csv&quot;, index=False)
+
+print(&quot;\nCleaned dataset saved successfully.&quot;)
+
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+np.random.seed(10)
+
+total_customers = 150
+
+customer_data = pd.DataFrame({
+    "CustomerID": range(101, 101 + total_customers),
+    "Age": np.random.randint(18, 75, total_customers),
+    "Tenure": np.random.randint(1, 80, total_customers),
+    "MonthlyCharges": np.random.uniform(25, 150, total_customers).round(2),
+    "TotalCharges": np.random.uniform(200, 9000, total_customers).round(2),
+
+    "Contract": np.random.choice(
+        ["Monthly", "One Year", "Two Year"],
+        total_customers
+    ),
+
+    "InternetService": np.random.choice(
+        ["DSL", "Fiber", "No Internet"],
+        total_customers
+    ),
+
+    "Churn": np.random.choice(
+        ["Yes", "No"],
+        total_customers,
+        p=[0.25, 0.75]
+    )
+})
+
+customer_data.loc[[3, 13, 23, 33], "Age"] = np.nan
+customer_data.loc[[8, 18, 28], "MonthlyCharges"] = np.nan
+customer_data.loc[[14, 24], "Contract"] = np.nan
+
+print("Customer Dataset:")
+print(customer_data.head())
+
+print("\nDataset Dimensions:")
+print(customer_data.shape)
+
+print("\nDataset Information:")
+customer_data.info()
+
+print("\nAvailable Columns:")
+print(customer_data.columns.tolist())
+
+print("\nNumber of Duplicate Rows:")
+print(customer_data.duplicated().sum())
+
+customer_data = customer_data.drop_duplicates()
+
+print("\nMissing Data Count:")
+print(customer_data.isnull().sum())
+
+print("\nMissing Data Percentage:")
+print((customer_data.isnull().mean() * 100).round(2))
+
+number_columns = customer_data.select_dtypes(
+    include=np.number
+).columns
+
+for column in number_columns:
+    customer_data[column] = customer_data[column].fillna(
+        customer_data[column].median()
+    )
+
+text_columns = customer_data.select_dtypes(
+    include="object"
+).columns
+
+for column in text_columns:
+    if customer_data[column].isnull().any():
+        customer_data[column] = customer_data[column].fillna(
+            customer_data[column].mode()[0]
+        )
+
+print("\nMissing Values After Preprocessing:")
+print(customer_data.isnull().sum())
+
+print("\nNumerical Data Summary:")
+print(customer_data.describe().round(2))
+
+print("\nCategorical Data Summary:")
+print(customer_data.describe(include="object"))
+
+churn_percentage = (
+    customer_data["Churn"].eq("Yes").mean() * 100
+)
+
+print("\nCustomer Churn Percentage:")
+print(round(churn_percentage, 2), "%")
+
+print("\nChurn Analysis by Contract:")
+
+contract_analysis = pd.crosstab(
+    customer_data["Contract"],
+    customer_data["Churn"],
+    normalize="index"
+) * 100
+
+print(contract_analysis.round(2))
+
+print("\nChurn Analysis by Internet Service:")
+
+internet_analysis = pd.crosstab(
+    customer_data["InternetService"],
+    customer_data["Churn"],
+    normalize="index"
+) * 100
+
+print(internet_analysis.round(2))
+
+print("\nAverage Customer Information:")
+
+print(
+    customer_data.groupby("Churn")[
+        ["Age", "Tenure", "MonthlyCharges", "TotalCharges"]
+    ].mean().round(2)
+)
+
+sns.countplot(data=customer_data, x="Churn")
+
+plt.title("Distribution of Customer Churn")
+plt.xlabel("Customer Churn")
+plt.ylabel("Customer Count")
+plt.tight_layout()
+plt.show()
+
+sns.countplot(
+    data=customer_data,
+    x="Contract",
+    hue="Churn"
+)
+
+plt.title("Churn Based on Contract Type")
+plt.xlabel("Contract")
+plt.ylabel("Number of Customers")
+plt.xticks(rotation=15)
+plt.tight_layout()
+plt.show()
+
+sns.boxplot(
+    data=customer_data,
+    x="Churn",
+    y="Tenure"
+)
+
+plt.title("Customer Tenure Comparison")
+plt.xlabel("Churn Status")
+plt.ylabel("Tenure in Months")
+plt.tight_layout()
+plt.show()
+
+sns.boxplot(
+    data=customer_data,
+    x="Churn",
+    y="MonthlyCharges"
+)
+
+plt.title("Monthly Charges and Customer Churn")
+plt.xlabel("Churn Status")
+plt.ylabel("Monthly Charges")
+plt.tight_layout()
+plt.show()
+
+correlation_data = customer_data[
+    ["Age", "Tenure", "MonthlyCharges", "TotalCharges"]
+].corr()
+
+sns.heatmap(
+    correlation_data,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f"
+)
+
+plt.title("Customer Data Correlation")
+plt.tight_layout()
+plt.show()
+
+print("\nCustomer Pattern Analysis:")
+
+print("\nChurn Percentage by Contract:")
+
+customer_data["ChurnStatus"] = customer_data["Churn"].eq("Yes")
+
+print(
+    customer_data.groupby("Contract")["ChurnStatus"]
+    .mean()
+    .mul(100)
+    .round(2)
+)
+
+print("\nAverage Customer Tenure:")
+
+print(
+    customer_data.groupby("Churn")["Tenure"]
+    .mean()
+    .round(2)
+)
+
+print("\nAverage Monthly Charges:")
+
+print(
+    customer_data.groupby("Churn")["MonthlyCharges"]
+    .mean()
+    .round(2)
+)
+
+customer_data.to_csv(
+    "customer_churn_cleaned.csv",
+    index=False
+)
+
+print("\nCleaned customer data exported successfully.")
