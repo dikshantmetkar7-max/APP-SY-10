@@ -1,0 +1,71 @@
+import gc
+import tracemalloc
+class Node:
+    def __init__(self):
+        self.data = [0] * 100
+        self.ref = self # reference cycle
+def create_objects(n):
+    for _ in range(n):
+        Node() # created and immediately unreachable
+def show_memory(label):
+    current, peak = tracemalloc.get_traced_memory()
+    print(label, &quot;-&gt;&quot;, round(current / 1024, 1), &quot;KB&quot;)
+tracemalloc.start()
+gc.disable() # stop automatic collection
+show_memory(&quot;Initial memory &quot;)
+create_objects(5000)
+show_memory(&quot;After creating cycles&quot;)
+gc.set_debug(gc.DEBUG_STATS) # enable GC debugging
+collected = gc.collect() # manual garbage collection
+gc.set_debug(0) # disable GC debugging
+print(&quot;Objects collected:&quot;, collected)
+show_memory(&quot;After gc.collect() &quot;)
+gc.enable()
+
+
+```python
+import gc
+import tracemalloc
+
+class DataNode:
+    def __init__(self):
+        self.values = [1] * 100
+        self.link = self  # Create reference cycle
+
+def generate_nodes(count):
+    for _ in range(count):
+        DataNode()
+
+def display_memory(message):
+    current_memory, peak_memory = tracemalloc.get_traced_memory()
+    print(message, "->", round(current_memory / 1024, 2), "KB")
+
+
+tracemalloc.start()
+
+
+gc.disable()
+
+display_memory("Initial Memory")
+
+
+generate_nodes(3000)
+
+display_memory("Memory After Creating Objects")
+
+
+gc.set_debug(gc.DEBUG_STATS)
+
+
+removed_objects = gc.collect()
+
+
+gc.set_debug(0)
+
+print("Total Objects Collected:", removed_objects)
+
+display_memory("Memory After Garbage Collection")
+
+# Enable automatic garbage collection again
+gc.enable()
+```
